@@ -2,9 +2,11 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Code, Briefcase, GraduationCap } from 'lucide-react';
+import { MagicBentoCard, FloatingElement } from './ReactBitsEffects';
+import { CountUp } from './AnimeEffects';
 
 /**
- * Mục đích: Component About hiển thị thông tin giới thiệu bản thân
+ * Mục đích: Component About với MagicBentoCard và CountUp animation
  * Đầu vào: Không có
  * Đầu ra: JSX Element
  * Luồng sử dụng: Được render trong App.jsx
@@ -31,13 +33,21 @@ const About = () => {
     };
 
     const stats = [
-        { icon: <Code className="w-6 h-6" />, value: '5+', label: 'Năm kinh nghiệm' },
-        { icon: <Briefcase className="w-6 h-6" />, value: '50+', label: 'Dự án hoàn thành' },
-        { icon: <GraduationCap className="w-6 h-6" />, value: '10+', label: 'Chứng chỉ' },
+        { icon: <Code className="w-6 h-6" />, value: 5, suffix: '+', label: 'Năm kinh nghiệm', glowColor: 'blue' },
+        { icon: <Briefcase className="w-6 h-6" />, value: 50, suffix: '+', label: 'Dự án hoàn thành', glowColor: 'purple' },
+        { icon: <GraduationCap className="w-6 h-6" />, value: 10, suffix: '+', label: 'Chứng chỉ', glowColor: 'cyan' },
     ];
 
     return (
-        <section id="about" className="py-24 bg-slate-900 relative overflow-hidden">
+        <section id="about" className="py-24 relative overflow-hidden">
+            {/* Background floating elements */}
+            <FloatingElement speed={1} direction="up" className="absolute top-1/4 left-10">
+                <div className="w-20 h-20 border border-blue-500/20 rounded-full" />
+            </FloatingElement>
+            <FloatingElement speed={1.5} direction="down" className="absolute bottom-1/4 right-10">
+                <div className="w-32 h-32 border border-purple-500/20 rounded-xl rotate-45" />
+            </FloatingElement>
+
             {/* Background glow */}
             <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -56,18 +66,35 @@ const About = () => {
                 </motion.div>
 
                 <div className="grid md:grid-cols-2 gap-12 items-center">
-                    {/* Avatar/Image Placeholder */}
+                    {/* Avatar/Image with 3D effect */}
                     <motion.div variants={itemVariants} className="relative group">
-                        <div className="w-80 h-80 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 p-1">
-                            <div className="w-full h-full rounded-2xl bg-slate-800 flex items-center justify-center overflow-hidden">
-                                <div className="text-8xl">👨‍💻</div>
+                        <motion.div
+                            whileHover={{ rotateY: 10, rotateX: -10 }}
+                            transition={{ type: 'spring', stiffness: 300 }}
+                            className="w-80 h-80 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 via-purple-500 to-cyan-500 p-1 shadow-2xl shadow-purple-500/20"
+                            style={{ transformStyle: 'preserve-3d', perspective: 1000 }}
+                        >
+                            <div className="w-full h-full rounded-2xl bg-slate-900 flex items-center justify-center overflow-hidden">
+                                <motion.div
+                                    animate={{ scale: [1, 1.05, 1] }}
+                                    transition={{ duration: 4, repeat: Infinity }}
+                                    className="text-8xl"
+                                >
+                                    👨‍💻
+                                </motion.div>
                             </div>
-                        </div>
-                        {/* Floating decoration */}
+                        </motion.div>
+
+                        {/* Floating decorations */}
                         <motion.div
                             animate={{ rotate: 360 }}
                             transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
                             className="absolute -top-4 -right-4 w-20 h-20 border-2 border-dashed border-blue-400/50 rounded-full"
+                        />
+                        <motion.div
+                            animate={{ rotate: -360 }}
+                            transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
+                            className="absolute -bottom-4 -left-4 w-16 h-16 border-2 border-dashed border-purple-400/50 rounded-xl"
                         />
                     </motion.div>
 
@@ -84,18 +111,16 @@ const About = () => {
                             Tôi tin rằng code tốt không chỉ hoạt động đúng mà còn phải dễ đọc, dễ bảo trì và mang lại giá trị thực sự cho người dùng.
                         </p>
 
-                        {/* Stats */}
+                        {/* Stats with CountUp and MagicBentoCard */}
                         <div className="grid grid-cols-3 gap-4">
                             {stats.map((stat, index) => (
-                                <motion.div
-                                    key={index}
-                                    whileHover={{ scale: 1.05, y: -5 }}
-                                    className="glass rounded-xl p-4 text-center cursor-pointer"
-                                >
+                                <MagicBentoCard key={index} glowColor={stat.glowColor} className="text-center">
                                     <div className="text-blue-400 mb-2 flex justify-center">{stat.icon}</div>
-                                    <div className="text-2xl font-bold text-white">{stat.value}</div>
+                                    <div className="text-2xl font-bold text-white">
+                                        {inView && <CountUp end={stat.value} delay={index * 200} suffix={stat.suffix} />}
+                                    </div>
                                     <div className="text-xs text-slate-400">{stat.label}</div>
-                                </motion.div>
+                                </MagicBentoCard>
                             ))}
                         </div>
                     </motion.div>
